@@ -1,6 +1,6 @@
 ---
 name: budowlanka-montaz
-description: Montaż filmów, rolek i grafik do kanału "Budowlanka z AI" (YouTube, FB, IG) z nagrań ekranu Radka, z oprawą w HyperFrames i gotowymi opisami postów. Użyj, gdy Radek prosi o zmontowanie nagrania, intro/outro, rolkę, miniaturę, plansze albo opis do filmu.
+description: Montaż filmów, rolek i grafik do kanału "Budowlanka z AI" (YouTube, FB, IG) z nagrań ekranu Radka, także z osobno nagranym głosem dopasowanym zdanie po zdaniu do obrazu, z hookiem na start, sklejaniem kilku nagrań w jeden film, oprawą w HyperFrames i gotowymi opisami postów. Użyj, gdy Radek prosi o zmontowanie nagrania, dopasowanie lektora/głosu do ekranu, sklejenie kilku filmów, hook, intro/outro, rolkę, miniaturę, plansze albo opis do filmu.
 ---
 
 # Budowlanka z AI – montaż i opisy
@@ -16,7 +16,7 @@ Ten skill opisuje styl kanału i sposób pracy. Techniczną stronę HyperFrames 
 
 ## Zanim zaczniesz montować
 1. Pliki są w `C:\Users\rbiel\Desktop\AI w Budowlance` (ten folder). Gotowe rzeczy zapisuj tutaj, obok oryginału.
-2. **Zapytaj Radka o 3–4 zdania:** co robił na nagraniu, co AI faktycznie zrobiło, jaki jest najważniejszy moment. Bez tego nie pisz napisów.
+2. **Zapytaj Radka o 3–4 zdania:** co robił na nagraniu, co AI faktycznie zrobiło, jaki jest najważniejszy moment. Bez tego nie pisz napisów. Jeśli jest nagrany głos, najpierw zrób transkrypcję (patrz „Głos nagrany osobno”) i dopytaj tylko o to, czego z niej nie widać. Ustal też kolejność plików, jeśli jest ich kilka.
 3. Przejrzyj nagranie: klatki co 2–5 s (ffmpeg), wykryj fragmenty bez zmian (`freezedetect` / różnica klatek). Zrób plan cięć jako tabelę: od–do, co się dzieje, prędkość, napis.
 4. Sprawdź prywatność: jeśli widać prawdziwe dane (foldery DINO, Voltise, maile, ceny, nazwiska klientów, historię czatów), zamaż je (blur/box) i powiedz o tym Radkowi.
 5. Pokaż Radkowi plan cięć i treść napisów do akceptacji, zanim zaczniesz render.
@@ -32,7 +32,13 @@ Ten skill opisuje styl kanału i sposób pracy. Techniczną stronę HyperFrames 
 ## Podział pracy narzędzi
 - **ffmpeg:** cięcie, przyspieszanie, skalowanie nagrania, dźwięk (głośność, odszumianie, muzyka), sklejanie końcowe.
 - **HyperFrames:** cała oprawa: intro, outro, ramka z tłem, napisy w pasku, plakietki prędkości, strzałki/podświetlenia, plansze z liczbami, miniatury, rolki.
+- **Whisper** (`faster-whisper`, model `large-v3` albo `medium`, `language="pl"`, `word_timestamps=True`): transkrypcja głosu ze znacznikami czasu każdego słowa. Wynik zapisz jako `glos_transkrypcja.json` + czytelny `glos_transkrypcja.txt`.
+- **Tekst z ekranu (OCR, np. `tesseract -l pol` albo odczyt klatek wzrokiem):** do rozpoznania, co jest na ekranie w danej chwili (polecenie, odpowiedź AI, tabela, kwota).
 - Kolejność: 1) ffmpeg tnie i przyspiesza → `cut.mp4`, 2) HyperFrames składa kompozycję z `cut.mp4` jako warstwą wideo + oprawa, 3) ffmpeg finalnie dźwięk i loudness.
+- Z osobnym głosem kolejność jest inna: 1) transkrypcja i mapa zdarzeń ekranu, 2) plan synchronizacji do akceptacji, 3) ffmpeg buduje obraz pod oś czasu głosu → `cut.mp4`, 4) HyperFrames, 5) dźwięk.
+- Na komputerze Radka (zainstalowane 2026-11-28): ffmpeg 9.1 przez winget (w nowym terminalu jest w PATH; w starej powłoce odśwież PATH z rejestru), Python 3.12 w `%LOCALAPPDATA%\Programs\Python\Python312\python.exe` (polecenie `python` w PATH to atrapa ze Sklepu – używaj pełnej ścieżki), `faster-whisper` 1.2.1 z `av<16` (nowsze PyAV wywala błąd `metadata_errors`). Przy wypisywaniu tekstu ustaw `PYTHONIOENCODING=utf-8`, najlepiej zapisuj transkrypcję do pliku UTF-8. Model Whispera pobiera się przy pierwszym użyciu (small ok. 0,5 GB, medium ok. 1,5 GB, large-v3 ok. 3 GB); na CPU używaj `compute_type="int8"`.
+- HyperFrames: plugin `hyperframes@hyperframes` (0.9.105) zainstalowany 2026-11-28, CLI przez `npx hyperframes` (renderuje przez systemowego Chrome). `hyperframes doctor` zgłasza brak whisper-cpp, Kokoro, MusicGen i Dockera – to opcjonalne: transkrypcję robimy przez faster-whisper (wyżej), głosu nie syntezujemy (głos to Radek), Docker niepotrzebny do lokalnego renderu. MusicGen (`pip install transformers torch soundfile numpy`) tylko jeśli Radek zechce generowaną muzykę w tle – zapytaj.
+- Brak ffmpeg na innym komputerze: `winget install Gyan.FFmpeg`. Brak Whispera: `pip install faster-whisper "av<16"`. Zapytaj przed instalacją.
 
 ## Styl wizualny (stały, nie zmieniaj bez pytania)
 - **Kolory:** granat tła `#162134`, żółty `#F5C518` (słowo „AI”, plakietki, akcenty), pomarańcz `#C8763A` (pigułki „KROK 1”, linie), biały `#FFFFFF` tekst, szary `#9AA4B5` tekst pomocniczy.
@@ -48,6 +54,56 @@ Ten skill opisuje styl kanału i sposób pracy. Techniczną stronę HyperFrames 
 - Wpisywanie poleceń: ok. x2, ale tak, żeby dało się przeczytać polecenie (albo zatrzymaj 1,5 s na gotowym poleceniu).
 - Wyniki AI: 1x, zatrzymaj się na nich, jeśli trzeba, dodaj krótką stop-klatkę (1–2 s).
 - Pomyłki Radka zostawiaj, jeśli pokazują poprawianie skilla („z tym nie wyszło, więc poprawiam”). To element kanału.
+
+## Głos nagrany osobno – synchronizacja z ekranem
+Cel: film jest jednością. Kiedy Radek mówi „wklejam przedmiar”, na ekranie w tej samej chwili widać wklejanie. Kiedy mówi „ta kwota”, na kwocie pojawia się ramka.
+
+**Zasada nadrzędna: obraz pod głos, nie głos pod obraz.** Głos wyznacza oś czasu filmu. Nie przyspieszaj, nie zwalniaj i nie tnij głosu w środku zdania. Wolno tylko skrócić przerwy między zdaniami (do ok. 0,3–0,5 s), wyciąć „yyy”, oddechy, powtórzone zdania (zostaw lepszą, zwykle ostatnią wersję) i fragmenty, które Radek każe wyciąć.
+
+**Krok 1 – transkrypcja głosu.** Whisper ze znacznikami słów. Podziel na zdania/kroki (jedno zdanie ≈ jeden krok na ekranie). Oznacz zdania z wynikiem („wyszło 48 tysięcy”, „mamy tabelę”) – tam będą stop-klatki i podświetlenia.
+
+**Krok 2 – mapa zdarzeń ekranu.** Klatki co 1–2 s + wykrywanie zmian (`freezedetect`, różnica klatek, `select='gt(scene,0.02)'`). Dla każdego zdarzenia zapisz: czas, co widać (wpisywanie polecenia, wysłanie, czekanie na AI, odpowiedź, otwarcie pliku, tabela/kwota). Pomóż sobie OCR, żeby dopasować słowa z głosu do tekstu na ekranie (nazwa pliku, polecenie, liczba).
+
+**Krok 3 – parowanie.** Każde zdanie głosu przypisz do fragmentu ekranu, o którym mówi. Zrób tabelę do akceptacji Radka:
+
+| # | Głos (od–do, treść) | Ekran (od–do, co widać) | Co robię z obrazem |
+|---|---|---|---|
+| 1 | 0:00–0:06 „Wklejam przedmiar…” | 0:31–0:35 wklejanie | zwolnienie 0,8x lub stop-klatka na końcu |
+| 2 | 0:06–0:09 „AI teraz liczy…” | 0:35–2:05 czekanie | przyspieszenie x30, plakietka |
+| 3 | 0:09–0:14 „Wyszło 48 tys.” | 2:05–2:07 tabela | stop-klatka + żółta ramka na kwocie od słowa „48” |
+
+Jeśli zdania nie da się jednoznacznie przypisać, nie zgaduj – zaznacz w tabeli „?” i zapytaj Radka.
+
+**Krok 4 – dopasowanie długości obrazu do zdania.** Dla każdej pary: `prędkość = długość fragmentu ekranu / długość zdania`.
+- Ekran dłuższy niż głos (czekanie, ładowanie): przyspiesz (`setpts`), plakietka „xN” gdy N ≥ 4; przy N > 40 wytnij środek i daj napis „(czekanie ~2 min)”.
+- Ekran krótszy niż głos: najpierw stop-klatka na ostatniej czytelnej klatce (`tpad=stop_mode=clone`), wyjątkowo lekkie zwolnienie do 0,7x. Nie zapętlaj ruchu.
+- Wpisywanie polecenia: tak, żeby dało się przeczytać; jeśli Radek czyta polecenie na głos, gotowe polecenie ma być widoczne, zanim skończy je czytać.
+- Akcja na ekranie ma się zaczynać na słowie, które ją opisuje, albo 0,2–0,5 s przed nim (nigdy wyraźnie po).
+- Fragmenty ekranu bez komentarza: wytnij albo krótko przyspiesz między zdaniami, chyba że pokazują coś ważnego.
+Każdy fragment renderuj osobno (`seg_01.mp4`…), potem `concat` → `cut.mp4`, którego długość = długość oczyszczonego głosu. Sprawdź to `ffprobe` (różnica < 0,1 s).
+
+**Krok 5 – oprawa według słów.** Napisy, pigułki „KROK N”, strzałki i ramki ustawiaj na znacznikach słów z transkrypcji (ramka na kwocie pojawia się na słowie z kwotą). Napisy w pasku mogą być skrótem tego, co mówi Radek – nie muszą być dosłowne, ale nie mogą mu przeczyć.
+
+**Krok 6 – kontrola.** Zrób podgląd 3–4 kluczowych momentów (klatka + przytoczone zdanie) i pokaż Radkowi przed pełnym renderem. Sprawdź na całym filmie, czy nigdzie głos nie wyprzedza obrazu o więcej niż ~0,5 s.
+
+**Wskazówki do nagrywania (podsuń Radkowi, jeśli pyta albo jeśli synchronizacja była trudna):**
+- Najpewniej: najpierw nagranie ekranu bez gadania, potem puszcza je sobie i komentuje na bieżąco – głos już prawie pasuje.
+- Mówić tym, co robi („klikam Wyślij”, „otwieram przedmiar”), a nie „no i tutaj to robimy”.
+- Przy wynikach nazywać, co widać („wyszło 48 tysięcy”).
+- Pomyłkę po prostu powtórzyć – gorszą wersję wytniesz.
+
+## Kilka nagrań w jeden film
+- Radek może przysłać kilka plików ekranu i kilka plików głosu. Ponumeruj je (`ekran_01`, `glos_01`…), ustal z nim kolejność i które głosy należą do których ekranów.
+- Różne rozdzielczości/fps wyrównaj na starcie do 1920×1080, 30 fps (z zachowaniem proporcji, bez przycinania), inaczej `concat` się rozjedzie.
+- Każdą część synchronizuj osobno, potem sklej. Między częściami krótkie przejście: plansza „KROK 2: …” (1,5–2 s) albo zwykłe cięcie z whooshem – bez efektownych przejść.
+- Rozdziały w opisie YouTube licz z gotowej osi czasu po sklejeniu.
+
+## Hook na początek (pierwsze 5–8 s)
+- Film zaczyna się od efektu, nie od logo. Kolejność: **hook → intro (3–4 s) → treść → outro.**
+- Hook = najmocniejszy prawdziwy moment z tego nagrania: gotowa kwota, tabela, wygenerowany plik, porównanie „przed i po”. 3–5 s obrazu z ramką na wyniku + jedno zdanie.
+- Zdanie hooka: najlepiej wycięte z głosu Radka (np. „AI policzyło to w 2 minuty, sprawdziłem każdą pozycję”). Jeśli takiego zdania nie ma, daj je jako duży napis i zaproponuj Radkowi, żeby nagrał jedno zdanie do hooka. Nie wymyślaj liczb ani obietnic, których nie ma w nagraniu.
+- Na końcu hooka napis/obietnica w stylu „Pokażę, jak to zrobiłem – krok po kroku” i przejście do intro.
+- Zaproponuj Radkowi 2 warianty hooka (moment + zdanie) w planie cięć do wyboru.
 
 ## Intro i outro
 - **Intro (3–4 s):** granatowe tło z siatką, logo „Budowlanka z AI” wjeżdża fade+przesuw, pod nim tytuł odcinka (krótko, np. „Agent do wycen – odc. 1”). Pomarańczowa linia pod tytułem rysuje się od lewej. Whoosh przy wejściu.
@@ -83,6 +139,8 @@ Zapisz plik `opis_<nazwa>.md` obok filmu z sekcjami:
 ## Przed oddaniem (checklista)
 - [ ] Arkusz klatek (contact sheet, np. 1 klatka co 5 s) pokazany Radkowi i zaakceptowany.
 - [ ] Napisy zgadzają się z tym, co widać, i z opisem Radka.
+- [ ] (Z głosem) Tabela synchronizacji zaakceptowana; akcje na ekranie zaczynają się na słowach, które je opisują; głos nie jest przyspieszony ani ucięty w połowie zdania; długość obrazu = długość głosu.
+- [ ] Hook pokazuje prawdziwy wynik z tego nagrania, intro po hooku.
 - [ ] Nic prywatnego nie jest widoczne.
 - [ ] Ekran nie jest przycięty, nic nie drga, napisy nie zasłaniają treści.
 - [ ] Dźwięk ok. -14 LUFS, bez przesterów.
