@@ -1,9 +1,13 @@
 # Instrukcje dla Claude Code
 
-## Voltise – rozdzielacz zadań (agenci z repo Voltise-agenci)
-Gdy zadanie dotyczy Voltise (wycena / kosztorys, ceny materiałów, TIM / Onninen, przetarg, decyzja „prezesa”, Dino Polska: KL, koordynacja, harmonogram):
-1. Jeśli w `~/.claude/agents` nie ma agentów `wyceniacz-voltise`, `cennik-voltise`, `prezes-voltise`, `dino-koordynacja` (np. w sesji w chmurze), pobierz prywatne repo: `git clone https://github.com/rbielak9008-lgtm/Voltise-agenci ~/Voltise-agenci` (albo `gh repo clone rbielak9008-lgtm/Voltise-agenci ~/Voltise-agenci`) i skopiuj agentów: `mkdir -p ~/.claude/agents && cp ~/Voltise-agenci/.claude/agents/*.md ~/.claude/agents/`.
-2. Przeczytaj `~/Voltise-agenci/CLAUDE.md` i działaj według niego jako rozdzielacz (zlecenia agentom z narzuconym modelem, raporty, eskalacja). Zasoby wyceny: `~/Voltise-agenci/zasoby/`.
-3. Brak dostępu do repo → powiedz Radkowi, że sesja nie ma dostępu do `rbielak9008-lgtm/Voltise-agenci` na GitHubie.
-4. W chmurze nie ma dysku G:\ ani zalogowanego Chrome (TIM / Onninen): krok cen z hurtowni i pliki z dysku Radka zostaw na laptopa (STOP-RADEK).
+## Voltise – rozdzielacz zadań
+Dotyczy zadań Voltise: wycena / kosztorys, ceny materiałów, TIM / Onninen, przetarg, decyzja „prezesa”, Dino Polska (KL, koordynacja, harmonogram).
+
+**Na laptopie Radka i na VPS:** agenci `wyceniacz-voltise`, `cennik-voltise`, `prezes-voltise`, `dino-koordynacja` są podpięci globalnie, a rozdzielacz jest w `Voltise-agenci/CLAUDE.md` (laptop: `C:\Users\rbiel\Voltise-agenci`, VPS: `~/Voltise-agenci`). Przeczytaj go i działaj według niego.
+
+**W sesji w chmurze na tym repo:** agentów Voltise tu nie ma, a prywatne repo `Voltise-agenci` nie jest dołączone do tej sesji. Nie próbuj go klonować ani dołączać. Zamiast tego:
+1. Powiedz Radkowi wprost: pełny rozdzielacz z agentami działa w sesji w chmurze uruchomionej na repo `rbielak9008-lgtm/Voltise-agenci`, a najlepiej w stałej sesji „Voltise” na laptopie (dysk G:, zalogowany Chrome z TIM / Onninen).
+2. Jeśli Radek chce działać tutaj: użyj skilli z konta claude.ai (`wycena-voltise`, `cennik-voltise`, `prezes-voltise`, `dino-koordynacja`) i zaznacz, że to starsze wersje bez rozdzielacza.
+3. W chmurze nie ma dysku G:\ ani zalogowanego Chrome: krok cen z hurtowni i pliki z dysku Radka zostaw na laptopa (STOP-RADEK).
+
 Przy zadaniach niezwiązanych z Voltise ta sekcja nie obowiązuje.
