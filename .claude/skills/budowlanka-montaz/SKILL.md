@@ -29,6 +29,14 @@ Ten skill opisuje styl kanału i sposób pracy. Techniczną stronę HyperFrames 
 - Po montażu przypomnij Radkowi, żeby wyłączył udostępnianie linkiem.
 - Kontener jest tymczasowy: niczego ważnego nie zostawiaj tylko w nim.
 
+## Praca na VPS Hostinger (zapasowy komputer, gdy laptop jest zamknięty)
+- Serwer 72.62.115.161, Ubuntu 24.04, **tylko 2 rdzenie / 7,8 GB RAM** – montaż ok. 8x wolniejszy niż na laptopie. Uprzedź Radka o czasie i, jeśli laptop jest dostępny, zaproponuj laptop.
+- Claude działa na użytkowniku `ubuntu`, w `tmux` (sesja `claude-vps`), z Remote Control pod nazwą „VPS Hostinger”, folder `~/projekty`.
+- Skille: `~/projekty/BudowlankaAI` (klon z GitHuba, `main`), podlinkowane do `~/.claude/skills`. Przed pracą: `git -C ~/projekty/BudowlankaAI pull`.
+- Narzędzia: ffmpeg 6.1 (`/usr/bin/ffmpeg`), Whisper w `~/venv-media/bin/python` (faster-whisper, `av<16`), Node 22 przez nvm (`. ~/.nvm/nvm.sh`), `hyperframes` globalnie, Chrome Headless Shell w `~/.cache/hyperframes`. Plugin HyperFrames zainstalowany.
+- Na serwerze działają **DINOasystent (pm2), n8n i browserless (Docker), nginx.** Nie ruszaj ich. Wszystkie ciężkie zadania (ffmpeg, Whisper, render) uruchamiaj z `nice -n 19`, Whisper najwyżej model `small`/`medium` z `cpu_threads=1`, render HyperFrames z jednym workerem. Nie instaluj nic systemowo bez pytania; systemowy Node 20 zostaje (używają go aplikacje).
+- Pliki robocze: `~/budowlanka/<nazwa>/`. Nagrania przychodzą linkiem z Google Drive (jak w sekcji o chmurze); gotowe pliki oddaj przez SendUserFile. Pulpitu laptopa ani zalogowanego Chrome tu nie ma.
+
 ## Podział pracy narzędzi
 - **ffmpeg:** cięcie, przyspieszanie, skalowanie nagrania, dźwięk (głośność, odszumianie, muzyka), sklejanie końcowe.
 - **HyperFrames:** cała oprawa: intro, outro, ramka z tłem, napisy w pasku, plakietki prędkości, strzałki/podświetlenia, plansze z liczbami, miniatury, rolki.
